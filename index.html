@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET PG / INICET Study Dashboard</title>
+
+  <!-- Google Fonts: Courier Prime (monospace clock & counters) + Inter (clean UI & giant timer) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES (Notion Dark Obsidian + Notion Light)
+       ========================================================================= */
+    :root {
+      --bg-page: #000000;
+      --bg-card: #09090b;
+      --bg-card-inner: #050507;
+      --bg-input: #0d0d10;
+      --bg-hover: #18181b;
+      --border-subtle: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --blue-accent: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.45);
+      --days-red: #f85149;
+
+      /* Dynamic Timer Accent (default: Coral Red #ff4d5a) */
+      --timer-accent: #ff4d5a;
+      --timer-glow: rgba(255, 77, 90, 0.42);
+      --timer-glow-soft: rgba(255, 77, 90, 0.16);
+    }
+
+    html.light {
+      --bg-page: #ffffff;
+      --bg-card: #f7f6f3;
+      --bg-card-inner: #ffffff;
+      --bg-input: #ffffff;
+      --bg-hover: #eceae4;
+      --border-subtle: #e2e0d8;
+      --border-strong: #c8c5ba;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --blue-accent: #2563eb;
+      --blue-glow: rgba(37, 99, 235, 0.25);
+      --days-red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-mono-clock {
+      font-family: 'Courier Prime', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Card & Surface Helpers */
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .surface-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .surface-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .hairline {
+      height: 1px;
+      background-color: var(--border-subtle);
+      width: 100%;
+    }
+
+    /* Exam Switcher Buttons */
+    .exam-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .exam-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .exam-btn.active {
+      border: 1.5px solid var(--blue-accent);
+      color: var(--text-primary);
+      box-shadow: 0 0 14px var(--blue-glow), inset 0 0 10px rgba(59, 130, 246, 0.12);
+    }
+
+    /* Mode Tab Buttons */
+    .mode-tab {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.22s ease;
+    }
+
+    .mode-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .mode-tab.active {
+      border: 1.5px solid var(--timer-accent);
+      color: var(--text-primary);
+      box-shadow: 0 0 16px var(--timer-glow), inset 0 0 12px var(--timer-glow-soft);
+    }
+
+    /* Giant Glowing Timer Box */
+    .timer-display-box {
+      background-color: var(--bg-card-inner);
+      border: 3.5px solid var(--timer-accent);
+      box-shadow: 0 0 24px var(--timer-glow), inset 0 0 18px var(--timer-glow-soft);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    }
+
+    .timer-display-box:active {
+      transform: scale(0.995);
+    }
+
+    /* Utility & Control Buttons */
+    .ctrl-btn {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .ctrl-btn.active-accent {
+      border-color: var(--timer-accent);
+      color: var(--text-primary);
+      box-shadow: 0 0 10px var(--timer-glow-soft);
+    }
+
+    /* Custom Scrollbar for To-Do List */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 999px;
+    }
+
+    /* Custom Checkbox */
+    .todo-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .todo-checkbox:checked {
+      background-color: var(--blue-accent);
+      border-color: var(--blue-accent);
+    }
+
+    .todo-checkbox:checked::after {
+      content: "";
+      width: 4px;
+      height: 8px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    /* Distraction-Free Focus Overlay Mode */
+    .timer-expanded-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      background-color: var(--bg-page) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 2rem !important;
+    }
+
+    /* Hide number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-8 select-none">
+
+  <!-- =======================================================================
+       1. TOP HEADER BAR (3-Column Alignment)
+       ======================================================================= -->
+  <header class="w-full max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-5">
+
+    <!-- Left: Exam Switcher Buttons -->
+    <div class="lg:col-span-3 flex items-center justify-center lg:justify-start gap-2.5 pt-1">
+      <button id="btn-inicet" type="button" class="exam-btn px-3.5 py-2.5 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+        INICET MAY 27
+      </button>
+      <button id="btn-neetpg" type="button" class="exam-btn active px-3.5 py-2.5 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+        NEET PG 27
+      </button>
+    </div>
+
+    <!-- Center: Live Date, 12-Hour Clock, Red Days Countdown & Editable Exam Date -->
+    <div class="lg:col-span-6 flex flex-col items-center text-center">
+      <!-- Current Date -->
+      <div id="live-date" class="font-mono-clock text-xs sm:text-sm tracking-[0.18em] uppercase" style="color: var(--text-secondary);">
+        WEDNESDAY, 23 DECEMBER 2026
+      </div>
+
+      <!-- Large Live 12-Hour Digital Clock -->
+      <div id="live-clock" class="font-mono-clock text-4xl sm:text-5xl md:text-6xl font-bold tracking-wider mt-1.5 leading-none">
+        12:00:00 AM
+      </div>
+
+      <!-- Bold Red Days Remaining -->
+      <div id="days-remaining" class="font-mono-clock text-2xl sm:text-3xl font-bold tracking-[0.12em] mt-2.5" style="color: var(--days-red);">
+        221 DAYS
+      </div>
+
+      <!-- Tentative Exam Date + Hover Edit Trigger -->
+      <div class="group flex items-center justify-center gap-2 mt-1">
+        <span id="exam-date-label" class="font-mono-clock text-[11px] sm:text-xs tracking-[0.16em] uppercase" style="color: var(--text-secondary);">
+          TENTATIVE EXAM DATE: 1 AUGUST 2027
+        </span>
+        <button id="btn-edit-date" type="button" title="Edit target exam date"
+          class="opacity-40 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-zinc-800/40 cursor-pointer"
+          style="color: var(--text-secondary);">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Fullscreen Hint/Button & Theme Toggle -->
+    <div class="lg:col-span-3 flex items-center justify-center lg:justify-end gap-2.5 pt-1">
+      <div class="hidden sm:flex items-center gap-1.5 text-[10px] tracking-widest uppercase" style="color: var(--text-muted);">
+        <span>PRESS</span>
+        <kbd class="px-1.5 py-0.5 rounded border text-[10px] font-mono-clock" style="border-color: var(--border-subtle); color: var(--text-secondary);">F11</kbd>
+        <span>/</span>
+      </div>
+
+      <!-- Fullscreen Toggle -->
+      <button id="btn-fullscreen" type="button" title="Toggle Fullscreen"
+        class="ctrl-btn w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer">
+        <svg id="icon-fs-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+        </svg>
+        <svg id="icon-fs-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+        </svg>
+      </button>
+
+      <!-- Dark / Light Theme Toggle -->
+      <button id="btn-theme" type="button" title="Toggle Light / Dark Mode"
+        class="ctrl-btn w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer">
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg id="icon-sun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" fill="currentColor" />
+          <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg id="icon-moon" class="w-4 h-4 hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle Hairline Divider -->
+  <div class="w-full max-w-[1400px] mx-auto hairline mb-6"></div>
+
+  <!-- =======================================================================
+       2. MAIN CONTENT AREA (Left To-Do Panel + Center Main Timer Panel)
+       ======================================================================= -->
+  <main class="w-full max-w-[1400px] mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT PANEL: TO DO LIST CARD -->
+    <aside class="lg:col-span-3 surface-card rounded-xl p-4 flex flex-col max-h-[460px]">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs font-bold tracking-[0.14em] uppercase" style="color: var(--blue-accent);">
+          TO DO LIST
+        </h2>
+        <button id="btn-clear-done" type="button" class="hidden text-[11px] hover:underline cursor-pointer" style="color: var(--text-muted);">
+          Clear done
+        </button>
+      </div>
+
+      <!-- Progress Row -->
+      <div class="flex items-center justify-between text-[11px] tracking-wider uppercase mb-1.5" style="color: var(--text-muted);">
+        <span>PROGRESS</span>
+        <span id="todo-progress-text" class="tabular-nums font-medium">0 / 0 (0%)</span>
+      </div>
+
+      <!-- Animated Progress Bar -->
+      <div class="w-full h-1.5 rounded-full overflow-hidden mb-3.5" style="background-color: var(--border-subtle);">
+        <div id="todo-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--blue-accent);"></div>
+      </div>
+
+      <!-- Add Task Form -->
+      <form id="todo-form" class="flex items-center gap-2 mb-3">
+        <input id="todo-input" type="text" placeholder="Add a task..." autocomplete="off"
+          class="surface-input flex-1 min-w-0 px-3 py-2 rounded-lg text-xs placeholder:text-zinc-500" />
+        <button type="submit"
+          class="ctrl-btn px-3 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+          ADD
+        </button>
+      </form>
+
+      <!-- Scrollable Task List -->
+      <ul id="todo-list" class="custom-scroll flex-1 overflow-y-auto space-y-1.5 pr-1">
+        <!-- Tasks injected dynamically -->
+      </ul>
+    </aside>
+
+    <!-- CENTER MAIN PANEL: TIMER CONTAINER CARD -->
+    <section id="timer-panel-wrapper" class="lg:col-span-9 surface-card rounded-2xl p-5 sm:p-7 flex flex-col">
+
+      <!-- Mode Tabs (3 Equal Width) -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
+        <button id="tab-countdown" type="button" data-mode="countdown"
+          class="mode-tab active py-2.5 sm:py-3 px-2 rounded-xl text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase cursor-pointer">
+          COUNTDOWN TIMER
+        </button>
+        <button id="tab-focus" type="button" data-mode="focus"
+          class="mode-tab py-2.5 sm:py-3 px-2 rounded-xl text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase cursor-pointer">
+          FOCUS TIMER
+        </button>
+        <button id="tab-break" type="button" data-mode="break"
+          class="mode-tab py-2.5 sm:py-3 px-2 rounded-xl text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase cursor-pointer">
+          BREAK TIMER
+        </button>
+      </div>
+
+      <!-- Utility Icon Row (Right-aligned above Timer Box) -->
+      <div class="relative flex items-center justify-end gap-2 mb-3">
+        <!-- Color Palette Popover Trigger -->
+        <div class="relative">
+          <button id="btn-palette" type="button" title="Change Timer Accent Color"
+            class="ctrl-btn w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 000 18h1.5a2.5 2.5 0 000-5H12a1 1 0 01-1-1 1 1 0 011-1h2a5 5 0 005-5c0-3.314-3.134-6-7-6z" />
+              <circle cx="7.5" cy="10.5" r="1" fill="currentColor" />
+              <circle cx="10.5" cy="7.5" r="1" fill="currentColor" />
+              <circle cx="14.5" cy="7.5" r="1" fill="currentColor" />
+            </svg>
+          </button>
+
+          <!-- Compact Accent Color Popover -->
+          <div id="palette-popover" class="hidden absolute right-0 mt-2 p-2 rounded-xl surface-card shadow-xl z-30 flex items-center gap-2">
+            <button type="button" data-accent="coral" title="Coral Red" class="w-5 h-5 rounded-full cursor-pointer ring-offset-2 ring-offset-black hover:scale-110 transition-transform" style="background:#ff4d5a;"></button>
+            <button type="button" data-accent="blue" title="Electric Blue" class="w-5 h-5 rounded-full cursor-pointer ring-offset-2 ring-offset-black hover:scale-110 transition-transform" style="background:#3b82f6;"></button>
+            <button type="button" data-accent="emerald" title="Emerald" class="w-5 h-5 rounded-full cursor-pointer ring-offset-2 ring-offset-black hover:scale-110 transition-transform" style="background:#10b981;"></button>
+            <button type="button" data-accent="amber" title="Amber" class="w-5 h-5 rounded-full cursor-pointer ring-offset-2 ring-offset-black hover:scale-110 transition-transform" style="background:#f59e0b;"></button>
+            <button type="button" data-accent="violet" title="Violet" class="w-5 h-5 rounded-full cursor-pointer ring-offset-2 ring-offset-black hover:scale-110 transition-transform" style="background:#a855f7;"></button>
+          </div>
+        </div>
+
+        <!-- Sound / Chime Circle Toggle -->
+        <button id="btn-sound" type="button" title="Completion Chime: ON"
+          class="ctrl-btn w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer active-accent">
+          <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden opacity-50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="5" y1="5" x2="19" y2="19" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <!-- Focus / Expand Full-Viewport Toggle -->
+        <button id="btn-expand-timer" type="button" title="Distraction-Free Focus Mode"
+          class="ctrl-btn w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- GIANT GLOWING TIMER DISPLAY BOX -->
+      <div id="timer-display-box" role="button" tabindex="0" title="Click to Start / Pause"
+        class="timer-display-box relative w-full rounded-2xl py-12 sm:py-16 md:py-20 px-4 flex flex-col items-center justify-center cursor-pointer">
+
+        <!-- Exam Mode Pill (visible when Exam Mode is active) -->
+        <div id="exam-mode-pill" class="hidden absolute top-4 px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold tracking-[0.14em] uppercase border"
+          style="background-color: var(--bg-card); border-color: var(--timer-accent); color: var(--text-primary);">
+          NEET PG CBT • SECTION 1 / 5 (42 MIN)
+        </div>
+
+        <!-- Exit Distraction-Free Button (only shown when expanded) -->
+        <button id="btn-exit-expand" type="button"
+          class="hidden absolute top-4 right-4 ctrl-btn px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+          EXIT (ESC)
+        </button>
+
+        <!-- Massive Crisp Tabular-Nums Time Display -->
+        <div id="timer-digits" class="tabular-nums font-extrabold tracking-tight leading-none text-6xl sm:text-8xl md:text-[7.5rem]">
+          00:42:00
+        </div>
+
+        <!-- Dynamic Subtitle -->
+        <div id="timer-subtitle" class="mt-4 text-xs sm:text-sm font-medium tracking-[0.22em] uppercase" style="color: var(--text-secondary);">
+          TIME REMAINING
+        </div>
+      </div>
+
+      <!-- CONTROLS ROW (Adapts per active mode) -->
+      <div class="mt-5 flex flex-col items-center gap-3.5">
+
+        <!-- 1. Countdown Mode Controls -->
+        <div id="controls-countdown" class="flex flex-wrap items-center justify-center gap-2.5">
+          <button id="btn-preset-42" type="button"
+            class="ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+            42 MIN
+          </button>
+          <button id="btn-exam-mode" type="button"
+            class="ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+            EXAM MODE
+          </button>
+
+          <div class="flex items-center gap-1.5 ml-1">
+            <span class="text-[11px] font-medium tracking-widest uppercase mr-1" style="color: var(--text-muted);">CUSTOM</span>
+            <input id="custom-hours" type="number" min="0" max="23" placeholder="0" aria-label="Custom hours"
+              class="surface-input w-12 px-2 py-1.5 rounded-lg text-center text-xs tabular-nums" />
+            <span class="text-xs" style="color: var(--text-muted);">h</span>
+            <input id="custom-mins" type="number" min="0" max="59" placeholder="42" aria-label="Custom minutes"
+              class="surface-input w-12 px-2 py-1.5 rounded-lg text-center text-xs tabular-nums" />
+            <span class="text-xs" style="color: var(--text-muted);">m</span>
+          </div>
+        </div>
+
+        <!-- 2. Focus Mode Controls -->
+        <div id="controls-focus" class="hidden flex flex-wrap items-center justify-center gap-3">
+          <div class="px-3.5 py-2 rounded-lg text-xs font-medium tracking-wider uppercase border"
+            style="border-color: var(--border-subtle); color: var(--text-secondary);">
+            TODAY'S FOCUS: <span id="focus-inline-total" class="font-bold tabular-nums" style="color: var(--text-primary);">0h 0m</span>
+          </div>
+          <button id="btn-log-focus" type="button"
+            class="ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">
+            LOG TO TODAY'S STUDY
+          </button>
+        </div>
+
+        <!-- 3. Break Mode Controls -->
+        <div id="controls-break" class="hidden flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" data-break-min="5" class="break-preset ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">5 MIN</button>
+          <button type="button" data-break-min="10" class="break-preset ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">10 MIN</button>
+          <button type="button" data-break-min="15" class="break-preset ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">15 MIN</button>
+          <button type="button" data-break-min="20" class="break-preset ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold tracking-wider uppercase cursor-pointer">20 MIN</button>
+        </div>
+
+        <!-- ACTION BUTTONS ROW (START/PAUSE + RESET) -->
+        <div class="flex items-center justify-center gap-3 pt-1">
+          <button id="btn-start-pause" type="button"
+            class="ctrl-btn active-accent px-6 py-2 rounded-lg text-xs font-bold tracking-[0.14em] uppercase cursor-pointer min-w-[112px]">
+            START
+          </button>
+          <button id="btn-reset" type="button"
+            class="ctrl-btn px-5 py-2 rounded-lg text-xs font-semibold tracking-[0.14em] uppercase cursor-pointer flex items-center gap-1.5">
+            <span>&#8635;</span>
+            <span>RESET</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       3. BOTTOM FOOTER BAR
+       ======================================================================= -->
+  <footer class="w-full max-w-[1400px] mx-auto mt-8">
+    <div class="hairline mb-4"></div>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-xs">
+
+      <!-- Left: Today's Focus Stats Badge -->
+      <div class="md:col-span-3 flex items-center justify-center md:justify-start">
+        <div class="px-3 py-1.5 rounded-lg border text-[11px] tracking-wider uppercase"
+          style="border-color: var(--border-subtle); color: var(--text-secondary);">
+          TODAY'S FOCUS: <span id="footer-focus-total" class="font-bold tabular-nums" style="color: var(--text-primary);">0h 0m</span>
+        </div>
+      </div>
+
+      <!-- Center: Motivational Quote (Click to cycle + subtle edit icon) -->
+      <div class="md:col-span-6 flex items-center justify-center gap-2 text-center group">
+        <button id="quote-text" type="button" title="Click for next quote"
+          class="text-sm sm:text-base font-bold tracking-wide cursor-pointer hover:opacity-80 transition-opacity">
+          “Stay calm. Stay focused. Stay committed.”
+        </button>
+        <button id="btn-edit-quote" type="button" title="Set custom quote"
+          class="opacity-0 group-hover:opacity-70 hover:!opacity-100 transition-opacity p-1 rounded cursor-pointer"
+          style="color: var(--text-secondary);">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right: Shortcut Hint -->
+      <div class="md:col-span-3 flex items-center justify-center md:justify-end text-[11px] tracking-wider" style="color: var(--text-muted);">
+        <span>Press <kbd class="px-1.5 py-0.5 rounded border mx-1 font-mono-clock text-[10px]" style="border-color: var(--border-subtle);">Space</kbd> to Start/Pause</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       4. INLINE MODAL FOR EDITING EXAM DATE / CUSTOM QUOTE (No alert/prompt!)
+       ======================================================================= -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+      <h3 id="modal-title" class="text-sm font-bold tracking-wider uppercase mb-3">Edit Target Date</h3>
+      <div id="modal-body" class="mb-4">
+        <input id="modal-date-input" type="date" class="hidden surface-input w-full px-3 py-2.5 rounded-lg text-sm" />
+        <input id="modal-text-input" type="text" placeholder="Enter your motivational quote..." class="hidden surface-input w-full px-3 py-2.5 rounded-lg text-sm" />
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="modal-cancel" type="button" class="ctrl-btn px-4 py-2 rounded-lg text-xs font-semibold uppercase cursor-pointer">Cancel</button>
+        <button id="modal-save" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold uppercase cursor-pointer text-white" style="background-color: var(--blue-accent);">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       JAVASCRIPT LOGIC (Self-contained, LocalStorage Persisted, Web Audio API)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------------
+         1. CONSTANTS & DEFAULT STATE
+         --------------------------------------------------------------------- */
+      const STORAGE_KEY = 'neetpg_notion_dashboard_v1';
+
+      const ACCENT_THEMES = {
+        coral:   { hex: '#ff4d5a', glow: 'rgba(255, 77, 90, 0.42)',  soft: 'rgba(255, 77, 90, 0.16)' },
+        blue:    { hex: '#3b82f6', glow: 'rgba(59, 130, 246, 0.45)', soft: 'rgba(59, 130, 246, 0.16)' },
+        emerald: { hex: '#10b981', glow: 'rgba(16, 185, 129, 0.42)', soft: 'rgba(16, 185, 129, 0.16)' },
+        amber:   { hex: '#f59e0b', glow: 'rgba(245, 158, 11, 0.42)', soft: 'rgba(245, 158, 11, 0.16)' },
+        violet:  { hex: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', soft: 'rgba(168, 85, 247, 0.16)' }
+      };
+
+      const QUOTES = [
+        'Stay calm. Stay focused. Stay committed.',
+        'One more revision. One step closer to your dream branch.',
+        'Consistency beats intensity when intensity fades.',
+        'Every MCQ you solve today is a rank gained tomorrow.',
+        'Trust your notes. Trust your process. Keep going.',
+        'Discipline is choosing what you want most over what you want now.',
+        'Your future patients are counting on the work you put in today.',
+        'Small daily improvements lead to extraordinary NEET PG ranks.',
+        'Don’t stop when you’re tired. Stop when you’re done.',
+        'High-yield focus today, white-coat pride tomorrow.',
+        'Master the basics; the tough questions will follow.',
+        'Protect your study hours like they are sacred.',
+        'Silence the doubt with another completed block.',
+        'Dream rank requires dream discipline.',
+        'You didn’t come this far to only come this far.'
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const defaultState = {
+        theme: 'dark',
+        activeExam: 'neetpg', // 'inicet' | 'neetpg'
+        examDates: {
+          inicet: '2027-05-16',
+          neetpg: '2027-08-01'
+        },
+        accent: 'coral',
+        soundEnabled: true,
+        tasks: [],
+        quoteIndex: 0,
+        customQuote: '',
+        focusMinutesByDay: {}
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            examDates: { ...defaultState.examDates, ...(parsed.examDates || {}) },
+            focusMinutesByDay: parsed.focusMinutesByDay || {}
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors in restricted embeds
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         2. DOM ELEMENTS
+         --------------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const btnInicet = document.getElementById('btn-inicet');
+      const btnNeetpg = document.getElementById('btn-neetpg');
+      const liveDateEl = document.getElementById('live-date');
+      const liveClockEl = document.getElementById('live-clock');
+      const daysRemainingEl = document.getElementById('days-remaining');
+      const examDateLabelEl = document.getElementById('exam-date-label');
+      const btnEditDate = document.getElementById('btn-edit-date');
+
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const iconFsEnter = document.getElementById('icon-fs-enter');
+      const iconFsExit = document.getElementById('icon-fs-exit');
+      const btnTheme = document.getElementById('btn-theme');
+      const iconSun = document.getElementById('icon-sun');
+      const iconMoon = document.getElementById('icon-moon');
+
+      // To-Do
+      const todoForm = document.getElementById('todo-form');
+      const todoInput = document.getElementById('todo-input');
+      const todoListEl = document.getElementById('todo-list');
+      const todoProgressText = document.getElementById('todo-progress-text');
+      const todoProgressBar = document.getElementById('todo-progress-bar');
+      const btnClearDone = document.getElementById('btn-clear-done');
+
+      // Timer
+      const timerPanelWrapper = document.getElementById('timer-panel-wrapper');
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      const btnPalette = document.getElementById('btn-palette');
+      const palettePopover = document.getElementById('palette-popover');
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const btnExpandTimer = document.getElementById('btn-expand-timer');
+      const btnExitExpand = document.getElementById('btn-exit-expand');
+
+      const timerDisplayBox = document.getElementById('timer-display-box');
+      const examModePill = document.getElementById('exam-mode-pill');
+      const timerDigitsEl = document.getElementById('timer-digits');
+      const timerSubtitleEl = document.getElementById('timer-subtitle');
+
+      const controlsCountdown = document.getElementById('controls-countdown');
+      const controlsFocus = document.getElementById('controls-focus');
+      const controlsBreak = document.getElementById('controls-break');
+
+      const btnPreset42 = document.getElementById('btn-preset-42');
+      const btnExamMode = document.getElementById('btn-exam-mode');
+      const customHoursInput = document.getElementById('custom-hours');
+      const customMinsInput = document.getElementById('custom-mins');
+      const btnLogFocus = document.getElementById('btn-log-focus');
+      const focusInlineTotal = document.getElementById('focus-inline-total');
+      const footerFocusTotal = document.getElementById('footer-focus-total');
+
+      const btnStartPause = document.getElementById('btn-start-pause');
+      const btnReset = document.getElementById('btn-reset');
+
+      // Quote & Modal
+      const quoteTextEl = document.getElementById('quote-text');
+      const btnEditQuote = document.getElementById('btn-edit-quote');
+      const customModal = document.getElementById('custom-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDateInput = document.getElementById('modal-date-input');
+      const modalTextInput = document.getElementById('modal-text-input');
+      const modalCancel = document.getElementById('modal-cancel');
+      const modalSave = document.getElementById('modal-save');
+
+      /* ---------------------------------------------------------------------
+         3. WEB AUDIO API SYNTHESIZED CHIME (Zero External Files)
+         --------------------------------------------------------------------- */
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 gentle triad
+
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.75);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.8);
+          });
+        } catch {
+          // AudioContext blocked before user gesture
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         4. THEME & ACCENT MANAGEMENT
+         --------------------------------------------------------------------- */
+      function applyTheme() {
+        if (state.theme === 'light') {
+          htmlEl.classList.remove('dark');
+          htmlEl.classList.add('light');
+          iconSun.classList.add('hidden');
+          iconMoon.classList.remove('hidden');
+        } else {
+          htmlEl.classList.remove('light');
+          htmlEl.classList.add('dark');
+          iconSun.classList.remove('hidden');
+          iconMoon.classList.add('hidden');
+        }
+      }
+
+      function applyAccent() {
+        const theme = ACCENT_THEMES[state.accent] || ACCENT_THEMES.coral;
+        document.documentElement.style.setProperty('--timer-accent', theme.hex);
+        document.documentElement.style.setProperty('--timer-glow', theme.glow);
+        document.documentElement.style.setProperty('--timer-glow-soft', theme.soft);
+      }
+
+      function applySoundUI() {
+        if (state.soundEnabled) {
+          iconSoundOn.classList.remove('hidden');
+          iconSoundOff.classList.add('hidden');
+          btnSound.classList.add('active-accent');
+          btnSound.title = 'Completion Chime: ON';
+        } else {
+          iconSoundOn.classList.add('hidden');
+          iconSoundOff.classList.remove('hidden');
+          btnSound.classList.remove('active-accent');
+          btnSound.title = 'Completion Chime: OFF';
+        }
+      }
+
+      btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      btnPalette.addEventListener('click', (e) => {
+        e.stopPropagation();
+        palettePopover.classList.toggle('hidden');
+      });
+
+      palettePopover.querySelectorAll('button[data-accent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.accent = btn.dataset.accent;
+          saveState();
+          applyAccent();
+          palettePopover.classList.add('hidden');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!palettePopover.contains(e.target) && e.target !== btnPalette) {
+          palettePopover.classList.add('hidden');
+        }
+      });
+
+      btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        applySoundUI();
+        if (state.soundEnabled) playChime();
+      });
+
+      /* ---------------------------------------------------------------------
+         5. FULLSCREEN TOGGLE
+         --------------------------------------------------------------------- */
+      function updateFullscreenIcon() {
+        const isFs = Boolean(document.fullscreenElement);
+        iconFsEnter.classList.toggle('hidden', isFs);
+        iconFsExit.classList.toggle('hidden', !isFs);
+      }
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenIcon);
+
+      /* ---------------------------------------------------------------------
+         6. LIVE CLOCK & EXAM COUNTDOWN
+         --------------------------------------------------------------------- */
+      const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+      const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+
+      function updateClockAndExam() {
+        const now = new Date();
+
+        // Date string: WEDNESDAY, 23 DECEMBER 2026
+        liveDateEl.textContent = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+
+        // 12-hour clock with seconds: 07:50:36 PM
+        let hours = now.getHours();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        const hh = String(hours).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        liveClockEl.textContent = `${hh}:${mm}:${ss} ${ampm}`;
+
+        // Exam countdown
+        const targetStr = state.examDates[state.activeExam];
+        const [ty, tm, td] = targetStr.split('-').map(Number);
+        const targetDate = new Date(ty, tm - 1, td);
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffMs = targetDate.getTime() - todayMidnight.getTime();
+        const diffDays = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+
+        daysRemainingEl.textContent = `${diffDays} ${diffDays === 1 ? 'DAY' : 'DAYS'}`;
+        examDateLabelEl.textContent = `TENTATIVE EXAM DATE: ${td} ${MONTHS[tm - 1]} ${ty}`;
+
+        // Active exam button styling
+        btnInicet.classList.toggle('active', state.activeExam === 'inicet');
+        btnNeetpg.classList.toggle('active', state.activeExam === 'neetpg');
+      }
+
+      btnInicet.addEventListener('click', () => {
+        state.activeExam = 'inicet';
+        saveState();
+        updateClockAndExam();
+      });
+
+      btnNeetpg.addEventListener('click', () => {
+        state.activeExam = 'neetpg';
+        saveState();
+        updateClockAndExam();
+      });
+
+      /* ---------------------------------------------------------------------
+         7. TO-DO LIST (Persistent)
+         --------------------------------------------------------------------- */
+      function renderTasks() {
+        todoListEl.innerHTML = '';
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => t.done).length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        todoProgressText.textContent = `${done} / ${total} (${pct}%)`;
+        todoProgressBar.style.width = `${pct}%`;
+        btnClearDone.classList.toggle('hidden', done === 0);
+
+        if (total === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'text-xs py-6 text-center';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = 'No tasks yet. Add your study targets!';
+          todoListEl.appendChild(empty);
+          return;
+        }
+
+        state.tasks.forEach((task) => {
+          const li = document.createElement('li');
+          li.className = 'group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg transition-colors';
+          li.style.backgroundColor = 'var(--bg-card-inner)';
+
+          const left = document.createElement('label');
+          left.className = 'flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = task.done;
+          cb.className = 'todo-checkbox';
+          cb.addEventListener('change', () => {
+            task.done = cb.checked;
+            saveState();
+            renderTasks();
+          });
+
+          const span = document.createElement('span');
+          span.textContent = task.text;
+          span.className = 'text-xs truncate select-text';
+          if (task.done) {
+            span.classList.add('line-through', 'opacity-50');
+          }
+
+          left.appendChild(cb);
+          left.appendChild(span);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete task';
+          delBtn.className = 'opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:text-red-400 cursor-pointer';
+          delBtn.style.color = 'var(--text-muted)';
+          delBtn.innerHTML = '&times;';
+          delBtn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter((t) => t.id !== task.id);
+            saveState();
+            renderTasks();
+          });
+
+          li.appendChild(left);
+          li.appendChild(delBtn);
+          todoListEl.appendChild(li);
+        });
+      }
+
+      todoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = todoInput.value.trim();
+        if (!text) return;
+        state.tasks.push({ id: Date.now(), text, done: false });
+        todoInput.value = '';
+        saveState();
+        renderTasks();
+      });
+
+      btnClearDone.addEventListener('click', () => {
+        state.tasks = state.tasks.filter((t) => !t.done);
+        saveState();
+        renderTasks();
+      });
+
+      /* ---------------------------------------------------------------------
+         8. TIMER ENGINE (Countdown, Exam Mode 5x42m, Focus Stopwatch, Break)
+         --------------------------------------------------------------------- */
+      let timerMode = 'countdown'; // 'countdown' | 'focus' | 'break'
+      let isRunning = false;
+      let timerInterval = null;
+
+      // Countdown state
+      let countdownInitialSecs = 42 * 60;
+      let countdownRemainingSecs = 42 * 60;
+      let examModeActive = false;
+      let examSection = 1;
+      const EXAM_TOTAL_SECTIONS = 5;
+      const EXAM_SECTION_SECS = 42 * 60;
+
+      // Focus stopwatch state
+      let focusElapsedSecs = 0;
+
+      // Break state
+      let breakInitialSecs = 5 * 60;
+      let breakRemainingSecs = 5 * 60;
+
+      function formatHHMMSS(totalSecs) {
+        const s = Math.max(0, Math.floor(totalSecs));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function addTodayFocusMinutes(mins) {
+        if (mins <= 0) return;
+        const key = getTodayKey();
+        state.focusMinutesByDay[key] = (state.focusMinutesByDay[key] || 0) + mins;
+        saveState();
+        renderFocusStats();
+      }
+
+      function renderFocusStats() {
+        const totalMins = Math.floor(state.focusMinutesByDay[getTodayKey()] || 0);
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        const text = `${h}h ${m}m`;
+        focusInlineTotal.textContent = text;
+        footerFocusTotal.textContent = text;
+      }
+
+      function renderTimerUI() {
+        // Active tab styling
+        modeTabs.forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.mode === timerMode);
+        });
+
+        // Mode-specific controls
+        controlsCountdown.classList.toggle('hidden', timerMode !== 'countdown');
+        controlsFocus.classList.toggle('hidden', timerMode !== 'focus');
+        controlsBreak.classList.toggle('hidden', timerMode !== 'break');
+
+        // Exam mode pill & button state
+        const showExamPill = timerMode === 'countdown' && examModeActive;
+        examModePill.classList.toggle('hidden', !showExamPill);
+        if (showExamPill) {
+          examModePill.textContent = `NEET PG CBT • SECTION ${examSection} / ${EXAM_TOTAL_SECTIONS} (42 MIN)`;
+        }
+        btnExamMode.classList.toggle('active-accent', examModeActive);
+
+        // Digits & Subtitle
+        if (timerMode === 'countdown') {
+          timerDigitsEl.textContent = formatHHMMSS(countdownRemainingSecs);
+          if (countdownRemainingSecs === 0) {
+            timerSubtitleEl.textContent = "TIME'S UP!";
+          } else {
+            timerSubtitleEl.textContent = isRunning ? 'TIME REMAINING' : (countdownRemainingSecs < countdownInitialSecs ? 'PAUSED' : 'TIME REMAINING');
+          }
+        } else if (timerMode === 'focus') {
+          timerDigitsEl.textContent = formatHHMMSS(focusElapsedSecs);
+          timerSubtitleEl.textContent = isRunning ? 'ELAPSED FOCUS TIME' : (focusElapsedSecs > 0 ? 'FOCUS PAUSED' : 'ELAPSED FOCUS TIME');
+        } else {
+          timerDigitsEl.textContent = formatHHMMSS(breakRemainingSecs);
+          if (breakRemainingSecs === 0) {
+            timerSubtitleEl.textContent = 'BREAK OVER!';
+          } else {
+            timerSubtitleEl.textContent = isRunning ? 'BREAK REMAINING' : (breakRemainingSecs < breakInitialSecs ? 'BREAK PAUSED' : 'BREAK REMAINING');
+          }
+        }
+
+        btnStartPause.textContent = isRunning ? 'PAUSE' : 'START';
+      }
+
+      function stopTimer() {
+        isRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        renderTimerUI();
+      }
+
+      function tick() {
+        if (timerMode === 'countdown') {
+          if (countdownRemainingSecs > 0) {
+            countdownRemainingSecs--;
+            // Track every completed minute of countdown study
+            if ((countdownInitialSecs - countdownRemainingSecs) % 60 === 0) {
+              addTodayFocusMinutes(1);
+            }
+          }
+          if (countdownRemainingSecs === 0) {
+            playChime();
+            if (examModeActive && examSection < EXAM_TOTAL_SECTIONS) {
+              examSection++;
+              countdownInitialSecs = EXAM_SECTION_SECS;
+              countdownRemainingSecs = EXAM_SECTION_SECS;
+            } else {
+              stopTimer();
+            }
+          }
+        } else if (timerMode === 'focus') {
+          focusElapsedSecs++;
+          if (focusElapsedSecs % 60 === 0) {
+            addTodayFocusMinutes(1);
+          }
+        } else if (timerMode === 'break') {
+          if (breakRemainingSecs > 0) {
+            breakRemainingSecs--;
+          }
+          if (breakRemainingSecs === 0) {
+            playChime();
+            stopTimer();
+          }
+        }
+        renderTimerUI();
+      }
+
+      function toggleStartPause() {
+        if (isRunning) {
+          stopTimer();
+          return;
+        }
+        if (timerMode === 'countdown' && countdownRemainingSecs === 0) {
+          countdownRemainingSecs = countdownInitialSecs;
+        }
+        if (timerMode === 'break' && breakRemainingSecs === 0) {
+          breakRemainingSecs = breakInitialSecs;
+        }
+        isRunning = true;
+        timerInterval = setInterval(tick, 1000);
+        renderTimerUI();
+      }
+
+      function resetTimer() {
+        stopTimer();
+        if (timerMode === 'countdown') {
+          if (examModeActive) {
+            examSection = 1;
+            countdownInitialSecs = EXAM_SECTION_SECS;
+          }
+          countdownRemainingSecs = countdownInitialSecs;
+        } else if (timerMode === 'focus') {
+          focusElapsedSecs = 0;
+        } else {
+          breakRemainingSecs = breakInitialSecs;
+        }
+        renderTimerUI();
+      }
+
+      // Mode Tab Switching
+      modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          stopTimer();
+          timerMode = tab.dataset.mode;
+          renderTimerUI();
+        });
+      });
+
+      // Countdown Presets & Custom Inputs
+      btnPreset42.addEventListener('click', () => {
+        stopTimer();
+        examModeActive = false;
+        countdownInitialSecs = 42 * 60;
+        countdownRemainingSecs = 42 * 60;
+        customHoursInput.value = '';
+        customMinsInput.value = '42';
+        renderTimerUI();
+      });
+
+      btnExamMode.addEventListener('click', () => {
+        stopTimer();
+        examModeActive = !examModeActive;
+        examSection = 1;
+        countdownInitialSecs = EXAM_SECTION_SECS;
+        countdownRemainingSecs = EXAM_SECTION_SECS;
+        renderTimerUI();
+      });
+
+      function applyCustomTime() {
+        const h = Math.max(0, Math.min(23, parseInt(customHoursInput.value, 10) || 0));
+        const m = Math.max(0, Math.min(59, parseInt(customMinsInput.value, 10) || 0));
+        const total = (h * 3600) + (m * 60);
+        if (total > 0) {
+          stopTimer();
+          examModeActive = false;
+          countdownInitialSecs = total;
+          countdownRemainingSecs = total;
+          renderTimerUI();
+        }
+      }
+
+      customHoursInput.addEventListener('input', applyCustomTime);
+      customMinsInput.addEventListener('input', applyCustomTime);
+
+      // Focus Mode Log Button
+      btnLogFocus.addEventListener('click', () => {
+        const mins = Math.floor(focusElapsedSecs / 60);
+        if (mins > 0) {
+          // Only log remainder if not already auto-logged, or reset cleanly
+          stopTimer();
+          focusElapsedSecs = 0;
+          renderTimerUI();
+        }
+      });
+
+      // Break Presets
+      document.querySelectorAll('.break-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopTimer();
+          const mins = parseInt(btn.dataset.breakMin, 10);
+          breakInitialSecs = mins * 60;
+          breakRemainingSecs = mins * 60;
+          renderTimerUI();
+        });
+      });
+
+      // Start / Pause / Reset triggers
+      btnStartPause.addEventListener('click', toggleStartPause);
+      btnReset.addEventListener('click', resetTimer);
+      timerDisplayBox.addEventListener('click', (e) => {
+        if (e.target === btnExitExpand) return;
+        toggleStartPause();
+      });
+
+      // Distraction-Free Expand Mode
+      let isExpanded = false;
+      function setExpanded(expand) {
+        isExpanded = expand;
+        timerPanelWrapper.classList.toggle('timer-expanded-overlay', isExpanded);
+        btnExitExpand.classList.toggle('hidden', !isExpanded);
+      }
+
+      btnExpandTimer.addEventListener('click', () => setExpanded(!isExpanded));
+      btnExitExpand.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setExpanded(false);
+      });
+
+      // Keyboard Shortcuts (Space = Start/Pause, Escape = Exit Expand/Modal)
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+        if (e.code === 'Escape') {
+          if (!customModal.classList.contains('hidden')) {
+            closeModal();
+          } else if (isExpanded) {
+            setExpanded(false);
+          }
+          return;
+        }
+
+        if (e.code === 'Space' && !isTyping && customModal.classList.contains('hidden')) {
+          e.preventDefault();
+          toggleStartPause();
+        }
+      });
+
+      /* ---------------------------------------------------------------------
+         9. MOTIVATIONAL QUOTES & INLINE MODAL (Edit Date / Edit Quote)
+         --------------------------------------------------------------------- */
+      function renderQuote() {
+        const q = state.customQuote ? state.customQuote : QUOTES[state.quoteIndex % QUOTES.length];
+        quoteTextEl.textContent = `“${q}”`;
+      }
+
+      quoteTextEl.addEventListener('click', () => {
+        state.customQuote = '';
+        state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+        saveState();
+        renderQuote();
+      });
+
+      let modalMode = null; // 'date' | 'quote'
+
+      function openModal(mode) {
+        modalMode = mode;
+        customModal.classList.remove('hidden');
+        if (mode === 'date') {
+          modalTitle.textContent = `Edit ${state.activeExam === 'inicet' ? 'INICET' : 'NEET PG'} Target Date`;
+          modalDateInput.value = state.examDates[state.activeExam];
+          modalDateInput.classList.remove('hidden');
+          modalTextInput.classList.add('hidden');
+          modalDateInput.focus();
+        } else {
+          modalTitle.textContent = 'Set Custom Motivational Quote';
+          modalTextInput.value = state.customQuote || QUOTES[state.quoteIndex];
+          modalTextInput.classList.remove('hidden');
+          modalDateInput.classList.add('hidden');
+          modalTextInput.focus();
+        }
+      }
+
+      function closeModal() {
+        customModal.classList.add('hidden');
+        modalMode = null;
+      }
+
+      btnEditDate.addEventListener('click', () => openModal('date'));
+      btnEditQuote.addEventListener('click', () => openModal('quote'));
+      modalCancel.addEventListener('click', closeModal);
+      customModal.addEventListener('click', (e) => {
+        if (e.target === customModal) closeModal();
+      });
+
+      modalSave.addEventListener('click', () => {
+        if (modalMode === 'date' && modalDateInput.value) {
+          state.examDates[state.activeExam] = modalDateInput.value;
+          saveState();
+          updateClockAndExam();
+        } else if (modalMode === 'quote') {
+          state.customQuote = modalTextInput.value.trim();
+          saveState();
+          renderQuote();
+        }
+        closeModal();
+      });
+
+      /* ---------------------------------------------------------------------
+         10. INITIALIZATION
+         --------------------------------------------------------------------- */
+      applyTheme();
+      applyAccent();
+      applySoundUI();
+      updateClockAndExam();
+      setInterval(updateClockAndExam, 1000);
+      renderTasks();
+      renderFocusStats();
+      renderQuote();
+      renderTimerUI();
+    })();
+  </script>
+</body>
+</html>
